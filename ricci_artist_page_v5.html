@@ -1,0 +1,433 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --dusk-1: #0a0612;
+    --dusk-2: #1a0a2e;
+    --dusk-3: #2d1b4e;
+    --dusk-4: #6b2d6b;
+    --dusk-5: #c45c7a;
+    --dusk-6: #e8834e;
+    --dusk-7: #f4b942;
+    --dusk-8: #fde3a4;
+    --dusk-9: #fff5e0;
+    --accent: #e8834e;
+    --gold: #f4b942;
+    --muted: rgba(253,227,164,0.45);
+    --faint: rgba(253,227,164,0.15);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dusk-1);
+    color: var(--dusk-9);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .top-scroll-bar {
+    position: relative; z-index: 10; width: 100%;
+    display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+    padding: 0.9rem 2rem;
+    background: linear-gradient(to bottom, rgba(253,227,164,0.08), transparent);
+    border-bottom: 1px solid rgba(244,185,66,0.12);
+    animation: fadeDown 1s 0.2s both;
+  }
+  .top-scroll-bar span { font-family: 'Jost', sans-serif; font-weight: 200; font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); }
+  .top-arrow { display: flex; align-items: center; animation: bounceArrow 2s 1.5s infinite; }
+  .top-arrow svg { width: 16px; height: 16px; stroke: var(--gold); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  @keyframes bounceArrow { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(4px); opacity: 1; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes twinkle { 0% { opacity: 0.15; transform: scale(0.8); } 100% { opacity: 0.95; transform: scale(1.3); } }
+  @keyframes sunRise { from { top: -50px; opacity: 0; } to { top: -14px; opacity: 1; } }
+  @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .hero {
+    position: relative; min-height: 60vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 3.5rem 2rem 5rem; overflow: hidden;
+  }
+
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, #fde3a4 0%, #e8834e 8%, #c45c7a 18%, #6b2d6b 32%, #2d1b4e 52%, #1a0a2e 70%, #0a0612 85%, #1a0a2e 92%, #2d1b4e 96%, #6b2d6b 100%);
+    z-index: 0;
+  }
+
+  .stars { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .star { position: absolute; border-radius: 50%; background: #fde3a4; animation: twinkle 3s infinite alternate; }
+
+  .horizon-glow { position: absolute; bottom: 0; left: 0; right: 0; height: 100px; background: radial-gradient(ellipse 70% 100% at 50% 100%, rgba(232,131,78,0.35), transparent); z-index: 2; }
+  .dawn-glow { position: absolute; top: 0; left: 0; right: 0; height: 110px; background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(244,185,66,0.3), transparent); z-index: 2; }
+  .horizon-line { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); z-index: 3; }
+
+  .sun {
+    position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+    width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle, #fff5e0, #f4b942, #e8834e);
+    box-shadow: 0 0 50px 16px rgba(244,185,66,0.4), 0 0 100px 50px rgba(232,131,78,0.12);
+    z-index: 2; animation: sunRise 2s 0.5s forwards; opacity: 0;
+  }
+
+  .hero-content { position: relative; z-index: 3; }
+
+  .label { font-family: 'Jost', sans-serif; font-weight: 200; font-size: 0.7rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.4rem; opacity: 0; animation: fadeUp 1s 0.3s forwards; }
+
+  .hero-name { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(4rem, 12vw, 7.5rem); line-height: 0.9; letter-spacing: -0.02em; color: var(--dusk-9); margin-bottom: 0.4rem; opacity: 0; animation: fadeUp 1s 0.6s forwards; }
+  .hero-name em { font-style: italic; color: var(--gold); }
+
+  .hero-tagline { font-family: 'Jost', sans-serif; font-weight: 200; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin-top: 1.2rem; opacity: 0; animation: fadeUp 1s 0.9s forwards; }
+
+  .scroll-hint { position: absolute; bottom: 1.8rem; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; opacity: 0; animation: fadeUp 1s 1.6s forwards; }
+  .scroll-hint span { font-family: 'Jost', sans-serif; font-weight: 200; font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); }
+  .arrow-down { display: flex; flex-direction: column; align-items: center; gap: 2px; animation: bounceArrow 2s 2s infinite; }
+  .arrow-down svg { width: 18px; height: 18px; stroke: var(--gold); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; }
+
+  .section-label { font-size: 0.65rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--accent); margin-bottom: 2.5rem; display: flex; align-items: center; gap: 1rem; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--accent), transparent); max-width: 80px; }
+
+  .bio-text { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.55; color: var(--dusk-8); max-width: 680px; }
+  .bio-text strong { font-weight: 400; color: var(--dusk-9); }
+  .bio-text .highlight { color: var(--gold); font-style: italic; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--faint); border: 1px solid var(--faint); margin: 4rem auto; max-width: 700px; }
+  .stat { background: var(--dusk-2); padding: 2.5rem 1.5rem; text-align: center; transition: background 0.3s; }
+  .stat:hover { background: rgba(232,131,78,0.08); }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(2.2rem, 5vw, 3.2rem); color: var(--gold); line-height: 1; display: block; }
+  .stat-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 0.6rem; display: block; }
+
+  .sound-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .sound-card { border: 1px solid var(--faint); padding: 2rem 1.5rem; position: relative; overflow: hidden; transition: border-color 0.3s; }
+  .sound-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); transform: scaleX(0); transition: transform 0.4s; }
+  .sound-card:hover::before { transform: scaleX(1); }
+  .sound-card:hover { border-color: rgba(232,131,78,0.3); }
+  .sound-card h3 { font-family: 'Jost', sans-serif; font-weight: 300; font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; }
+  .sound-card p { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 1.1rem; color: var(--dusk-8); line-height: 1.6; }
+
+  .journey { padding: 5rem 2rem; background: linear-gradient(to bottom, transparent, rgba(107,45,107,0.1), transparent); }
+  .journey-inner { max-width: 900px; margin: 0 auto; }
+  .timeline { display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr; gap: 0; margin-top: 3rem; align-items: start; }
+  .time-node { text-align: center; padding: 0 1rem; }
+  .time-icon { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 2.5rem; display: block; margin-bottom: 1rem; line-height: 1; }
+  .time-title { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; display: block; }
+  .time-desc { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--muted); line-height: 1.55; }
+  .time-divider { height: 80px; background: linear-gradient(to bottom, transparent, var(--faint), transparent); margin-top: 2rem; }
+
+  .track-section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; }
+  .track-card { border: 1px solid var(--faint); padding: 3rem; display: grid; grid-template-columns: auto 1fr; gap: 2.5rem; align-items: center; background: linear-gradient(135deg, rgba(244,185,66,0.04), rgba(107,45,107,0.06)); transition: background 0.4s; }
+  .track-card:hover { background: linear-gradient(135deg, rgba(244,185,66,0.08), rgba(107,45,107,0.12)); }
+  .track-art { width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(var(--gold), var(--accent), var(--dusk-4), var(--dusk-3), var(--gold)); display: flex; align-items: center; justify-content: center; animation: rotate 12s linear infinite; flex-shrink: 0; }
+  .track-inner { width: 28px; height: 28px; background: var(--dusk-2); border-radius: 50%; }
+  .track-info h3 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 2rem; color: var(--dusk-9); margin-bottom: 0.4rem; }
+  .track-info p { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); margin-bottom: 1.2rem; }
+  .plays { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; letter-spacing: 0.15em; color: var(--gold); }
+  .plays::before { content: '▶'; font-size: 0.6rem; }
+
+  .label-section { padding: 5rem 2rem; max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 3rem; }
+  .label-badge { flex-shrink: 0; width: 100px; height: 100px; border: 1px solid rgba(244,185,66,0.35); border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .label-badge::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid rgba(244,185,66,0.15); }
+  .label-badge span { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--gold); letter-spacing: 0.05em; }
+  .label-text h3 { font-family: 'Jost', sans-serif; font-weight: 200; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+  .label-text p { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 1.3rem; color: var(--dusk-8); line-height: 1.6; }
+
+  /* ── BOOKING ── */
+  .booking-section {
+    padding: 5rem 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .booking-card {
+    border: 1px solid rgba(244,185,66,0.25);
+    background: linear-gradient(135deg, rgba(244,185,66,0.04), rgba(196,92,122,0.06), rgba(26,10,46,0.8));
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .booking-intro {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1.2rem;
+    color: var(--dusk-8);
+    line-height: 1.6;
+    max-width: 520px;
+  }
+
+  .booking-contacts {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px solid var(--faint);
+    padding-top: 2rem;
+  }
+
+  .booking-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid rgba(253,227,164,0.07);
+    gap: 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .booking-row:last-child { border-bottom: none; }
+
+  .booking-platform {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .booking-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 1.15rem;
+    color: var(--dusk-9);
+    text-decoration: none;
+    transition: color 0.25s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .booking-value:hover { color: var(--gold); }
+
+  .booking-value .ext-icon {
+    width: 13px; height: 13px;
+    stroke: currentColor; fill: none;
+    stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--faint); padding: 3rem 2rem; text-align: center; }
+  .footer-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.5rem; color: var(--muted); letter-spacing: 0.1em; }
+  .social-links { display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem; }
+  .social-links a { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.3s; }
+  .social-links a:hover { color: var(--gold); }
+  .footer-copy { font-size: 0.6rem; letter-spacing: 0.15em; color: rgba(253,227,164,0.2); margin-top: 2rem; text-transform: uppercase; }
+
+  .divider { max-width: 900px; margin: 0 auto; height: 1px; background: linear-gradient(to right, transparent, var(--faint), transparent); }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-scroll-bar">
+  <span>Desliza</span>
+  <div class="top-arrow">
+    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="sky"></div>
+  <div class="stars" id="stars"></div>
+  <div class="dawn-glow"></div>
+  <div class="horizon-glow"></div>
+  <div class="sun"></div>
+  <div class="horizon-line"></div>
+  <div class="hero-content">
+    <p class="label">House · Tech House · DJ · Producer</p>
+    <h1 class="hero-name">Ri<em>cc</em>i</h1>
+    <p class="hero-tagline">Respect</p>
+  </div>
+  <div class="scroll-hint">
+    <span>Desliza</span>
+    <div class="arrow-down">
+      <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+      <svg viewBox="0 0 24 24" style="opacity:0.4; margin-top:-6px;"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </div>
+</div>
+
+<!-- BIO -->
+<section>
+  <p class="section-label">Artista</p>
+  <p class="bio-text">
+    <strong>Ricci</strong> es productor de <span class="highlight">house</span> y DJ de house y tech house. Su sonido fusiona melodías grooveras con instrumentos fiesteros —
+    una combinación que te atrapa desde el primer beat y no te suelta hasta el amanecer.
+  </p>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat">
+    <span class="stat-num">250k+</span>
+    <span class="stat-label">Oyentes mensuales</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">1M+</span>
+    <span class="stat-label">Reproducciones en Sara</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num">💪</span>
+    <span class="stat-label">Equipo sólido y formado</span>
+  </div>
+</div>
+
+<!-- SOUND -->
+<section>
+  <p class="section-label">El sonido</p>
+  <div class="sound-grid">
+    <div class="sound-card">
+      <h3>Producción</h3>
+      <p>House melódico construido capa a capa — grooves que se instalan y motivos de instrumentos que no podés ignorar.</p>
+    </div>
+    <div class="sound-card">
+      <h3>En la pista</h3>
+      <p>Como DJ domina el house y el tech house con igual destreza, moviéndose entre estilos con fluidez natural.</p>
+    </div>
+    <div class="sound-card">
+      <h3>Estilo propio</h3>
+      <p>Melodías fiesteras pero emotivas — música que funciona tanto en la pista como en los auriculares.</p>
+    </div>
+    <div class="sound-card">
+      <h3>Crecimiento</h3>
+      <p>Comunidad constante y fiel en redes. No picos, sino presencia real y sostenida.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- JOURNEY -->
+<div class="journey">
+  <div class="journey-inner">
+    <p class="section-label">El viaje</p>
+    <div class="timeline">
+      <div class="time-node">
+        <span class="time-icon" style="color:#f4b942;">☀</span>
+        <span class="time-title">Atardecer</span>
+        <p class="time-desc">Los primeros beats. Grooves cálidos, melodías que se abren lentamente como la luz que baja.</p>
+      </div>
+      <div class="time-divider"></div>
+      <div class="time-node">
+        <span class="time-icon" style="color:#6b2d6b;">◑</span>
+        <span class="time-title">Noche</span>
+        <p class="time-desc">Tech house. El ritmo sube. La pista se oscurece y la energía se convierte en algo físico.</p>
+      </div>
+      <div class="time-divider"></div>
+      <div class="time-node">
+        <span class="time-icon" style="color:#fde3a4;">✦</span>
+        <span class="time-title">Amanecer</span>
+        <p class="time-desc">El ciclo cierra. El groove vuelve, más profundo. 10 horas reales en un solo set.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURED TRACK -->
+<div class="track-section">
+  <p class="section-label">Canción destacada</p>
+  <div class="track-card">
+    <div class="track-art"><div class="track-inner"></div></div>
+    <div class="track-info">
+      <h3>Sara</h3>
+      <p>House melódico · Ricci</p>
+      <span class="plays">+1,000,000 reproducciones</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- LABEL -->
+<div class="label-section">
+  <div class="label-badge"><span>Amuse</span></div>
+  <div class="label-text">
+    <h3>Sello discográfico</h3>
+    <p>Firmado con <strong style="color:var(--gold);">Amuse</strong> — plataforma de distribución y sello que posiciona a Ricci como artista profesional a nivel internacional.</p>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- BOOKING -->
+<div class="booking-section">
+  <p class="section-label">Booking</p>
+  <div class="booking-card">
+    <p class="booking-intro">Para contrataciones, fechas y consultas, contactate directamente por cualquiera de estos canales.</p>
+    <div class="booking-contacts">
+
+      <div class="booking-row">
+        <span class="booking-platform">Mail</span>
+        <a class="booking-value" href="mailto:riccibautista98@gmail.com">
+          riccibautista98@gmail.com
+          <svg class="ext-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+
+      <div class="booking-row">
+        <span class="booking-platform">Instagram</span>
+        <a class="booking-value" href="https://instagram.com/th_ricci_" target="_blank">
+          @th_ricci_
+          <svg class="ext-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+
+      <div class="booking-row">
+        <span class="booking-platform">TikTok</span>
+        <a class="booking-value" href="https://tiktok.com/@th_ricci_" target="_blank">
+          @th_ricci_
+          <svg class="ext-icon" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-name">Ricci</p>
+  <div class="social-links">
+    <a href="https://instagram.com/th_ricci_" target="_blank">Instagram</a>
+    <a href="https://tiktok.com/@th_ricci_" target="_blank">TikTok</a>
+    <a href="mailto:riccibautista98@gmail.com">Mail</a>
+  </div>
+  <p class="footer-copy">House · Tech House · International Artist · Amuse</p>
+</footer>
+
+<script>
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.2 + 0.8;
+    const topPct = 15 + Math.random() * 60;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${topPct}%;
+      left:${Math.random() * 100}%;
+      animation-delay:${Math.random() * 5}s;
+      animation-duration:${2 + Math.random() * 4}s;
+      opacity:${Math.random() * 0.5 + 0.15};
+    `;
+    starsEl.appendChild(s);
+  }
+</script>
+</body>
+</html>
